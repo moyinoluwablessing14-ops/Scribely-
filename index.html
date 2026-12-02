@@ -49,6 +49,14 @@ h1{font-size:clamp(34px,8vw,56px);line-height:1.04;letter-spacing:-.03em;font-we
 .hide .ts{display:none}
 .hide .seg{grid-template-columns:1fr}
 .spk{font-weight:700;margin-right:6px}
+.mcp{margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.mcp b{display:block;font-size:17px}
+.mcp small{color:var(--mute);font-size:14px}
+.urlbox{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin:12px 0}
+.urlbox code{font:500 13px "IBM Plex Mono",monospace;color:var(--teal);flex:1;min-width:0;overflow-wrap:anywhere}
+.mcp details{color:var(--mute);font-size:14px}
+.mcp summary{cursor:pointer;color:var(--ink);font-weight:500}
+.mcp ol{margin:10px 0 0;padding-left:20px}
 .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -57,7 +65,7 @@ h1{font-size:clamp(34px,8vw,56px);line-height:1.04;letter-spacing:-.03em;font-we
 <div class="wrap">
   <div class="brand"><span class="dot"></span>Scribely</div>
   <h1>Drop in a recording. Get text with timestamps.</h1>
-  <p class="sub">Upload a file or paste a link. Get the full transcript of up to 10 hours of audio, with a timestamp on every line.</p>
+  <p class="sub">Upload a file or paste a link. Get the full transcript of up to 10 hours of audio or video, with a timestamp on every line.</p>
 
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an audio or video file">
     <b>Drop a file here, or tap to choose</b>
@@ -85,6 +93,19 @@ h1{font-size:clamp(34px,8vw,56px);line-height:1.04;letter-spacing:-.03em;font-we
       <button class="btn ghost" id="dlSrt">Download .srt</button>
       <button class="btn ghost" id="again">Transcribe another file</button>
     </div>
+  </section>
+  <section class="mcp" id="connect">
+    <b>Connect to AI</b>
+    <small>A read-only link that lets your AI apps read your transcripts.</small>
+    <div class="urlbox"><code id="mcpUrl"></code><button class="btn ghost" id="copyUrl">Copy</button></div>
+    <details>
+      <summary>How to connect</summary>
+      <ol>
+        <li>In your AI app, open the connector settings and add a custom connector.</li>
+        <li>Paste the link above and choose no sign-in.</li>
+        <li>Turn it on in a new chat, then ask about your transcripts.</li>
+      </ol>
+    </details>
   </section>
 </div>
 <script>
@@ -147,5 +168,10 @@ $("again").onclick=()=>{$("out").classList.remove("on");$("file").classList.remo
 // Resume a job if the person left the page and came back.
 try{const id=localStorage.getItem("scribely_job");if(id){busy=true;$("go").disabled=true;setSource("Resuming your last job…","");poll(id)}}catch(e){}
 </script>
+<script>
+const SITE=location.protocol.startsWith("http")?location.origin:"https://scribely-quo5.onrender.com";
+document.getElementById("mcpUrl").textContent=SITE+"/mcp";
+document.getElementById("copyUrl").onclick=async function(){try{await navigator.clipboard.writeText(SITE+"/mcp");this.textContent="Copied"}catch(e){this.textContent="Copy failed"}setTimeout(()=>this.textContent="Copy",1500)};
+</script>
 </body>
-</html>
+    </html>
