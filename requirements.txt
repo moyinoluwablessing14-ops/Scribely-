@@ -3,3 +3,4 @@ uvicorn[standard]
 python-multipart
 httpx
 yt-dlp
+mcp>=1.12,<2
