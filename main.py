@@ -17,6 +17,8 @@ app = FastAPI()
 
 
 def keepalive():
+    # Free Render instances sleep after ~15 min with no incoming requests,
+    # which would kill a running job. While a job is active we ping ourselves.
     while True:
         time.sleep(240)
         if SELF_URL and any(j["status"] in ACTIVE for j in list(jobs.values())):
@@ -56,6 +58,7 @@ def run(job_id, src, url):
         if url:
             set_status(job_id, "downloading")
             src = download(job, d, url)
+        # Mono 16 kHz MP3 keeps a 10-hour file near 300 MB and drops video tracks.
         set_status(job_id, "preparing")
         audio = d / "audio.mp3"
         subprocess.run(["ffmpeg", "-y", "-i", str(src), "-vn", "-ac", "1",
@@ -97,7 +100,8 @@ async def create_job(file: UploadFile | None = File(None), url: str | None = For
         with open(src, "wb") as out:
             while chunk := await file.read(1 << 20):
                 out.write(chunk)
-    jobs[job_id] = {"status": "queued", "name": file.filename if file else url, "progress": 0}
+    jobs[job_id] = {"status": "queued", "name": file.filename if file else url, "progress": 0,
+                     "url": url, "created": time.time()}
     threading.Thread(target=run, args=(job_id, src, None if file else url), daemon=True).start()
     return {"id": job_id}
 
@@ -119,3 +123,11 @@ def home():
     if Path("index.html").exists():
         return FileResponse("index.html")
     return {"ok": True}
+
+
+# Optional read-only MCP server at /mcp. If it fails to start, the website still works.
+try:
+    from mcp_server import attach
+    attach(app, jobs)
+except Exception as e:
+    print("MCP server not started:", e, flush=True)
